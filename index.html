@@ -492,6 +492,125 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
+        .play-area.cyber-active { display: block; overflow-y: auto; }
+        .cyber-active > .sidebar, .cyber-active > .workspace { display: none; }
+        .cyber-desktop {
+            min-height: 100%;
+            padding: clamp(14px, 4vw, 28px);
+            background: radial-gradient(ellipse at top right, #18334a, #0a1722 66%);
+        }
+        .cyber-desktop h2 { color: var(--accent-teal); margin: 0 0 10px; }
+        .cyber-desktop p { color: var(--text-main); margin: 0 0 14px; line-height: 1.5; }
+        .cyber-tool-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .cyber-tool-list .quiz-btn { min-height: 44px; }
+        .cyber-options { display: grid; gap: 8px; }
+        .cyber-evidence { padding-left: 26px; margin: 0; overflow-wrap: anywhere; }
+        .cyber-evidence li + li { margin-top: 5px; }
+        .cyber-feedback:empty { display: none; }
+        .cyber-desktop[hidden], #quizChoices [hidden] { display: none; }
+        /* The welcome illustration is drawn with CSS so the game can ship as one file. */
+        #mainOverlay.welcome-screen.active {
+            display: block;
+            padding: clamp(14px, 4vw, 34px);
+            overflow-y: auto;
+            background: radial-gradient(ellipse at 70% 33%, #16353c, #080f17 68%);
+        }
+        .welcome-layout, .welcome-copy { display: contents; }
+        .welcome-screen .welcome-layout {
+            display: grid;
+            align-content: center;
+            gap: clamp(12px, 3vw, 28px);
+            min-height: 100%;
+            max-width: 680px;
+            margin: auto;
+        }
+        #mainOverlay .welcome-art { display: none; }
+        #mainOverlay.welcome-screen .welcome-art {
+            display: grid;
+            grid-template-columns: 100px 26px;
+            align-items: end;
+            justify-content: center;
+            gap: 8px;
+            margin: 0 auto;
+        }
+        .welcome-monitor {
+            position: relative;
+            margin-bottom: 10px;
+            padding: 7px;
+            border: 3px solid #071015;
+            background: #b8c8c8;
+            box-shadow: inset -4px -4px #788d94, 4px 4px #050a0e;
+        }
+        .welcome-monitor::after {
+            content: "";
+            position: absolute;
+            left: 30px;
+            bottom: -12px;
+            width: 34px;
+            height: 9px;
+            background: #8fa3a7;
+            border-bottom: 3px solid #465e68;
+        }
+        .welcome-monitor-display {
+            position: relative;
+            display: grid;
+            place-items: center;
+            height: 48px;
+            border: 3px solid #334a51;
+            background: repeating-linear-gradient(#10282a 0 3px, #0c2023 3px 5px);
+        }
+        .welcome-face {
+            width: 5px;
+            height: 6px;
+            margin: -9px 16px 0 0;
+            background: #80f6cb;
+            box-shadow: 16px 0 #80f6cb, 3px 11px #80f6cb, 8px 13px #80f6cb, 13px 11px #80f6cb;
+        }
+        .welcome-tower {
+            height: 62px;
+            border: 3px solid #071015;
+            background: #9cb0b3;
+            box-shadow: inset -4px -4px #607982, 4px 4px #050a0e;
+        }
+        .welcome-tower::before {
+            content: "";
+            display: block;
+            width: 11px;
+            height: 3px;
+            margin: 8px auto 0;
+            background: #334a51;
+            box-shadow: 0 7px #334a51;
+        }
+        .welcome-tower::after {
+            content: "";
+            display: block;
+            width: 5px;
+            height: 5px;
+            margin: 29px auto 0;
+            background: #195e48;
+        }
+        .welcome-screen .welcome-copy { display: block; min-width: 0; }
+        .welcome-screen #overlayTitle {
+            margin: 0 0 10px;
+            color: #8cf6d2;
+            font-size: clamp(22px, 5vw, 38px);
+            line-height: 1.12;
+        }
+        .welcome-screen #overlayDesc { max-width: 44ch; margin: 0 auto 16px; }
+        .welcome-screen .btn-group { flex-wrap: wrap; }
+        @media (min-width: 580px) {
+            .welcome-screen .welcome-layout { grid-template-columns: 1fr 2fr; align-items: center; }
+            #mainOverlay.welcome-screen .welcome-art { transform: scale(1.25); }
+            .welcome-screen .welcome-copy { text-align: left; }
+            .welcome-screen #overlayDesc { margin-left: 0; }
+            .welcome-screen .btn-group { justify-content: flex-start; }
+        }
+
     </style>
 </head>
 <body>
@@ -522,6 +641,13 @@
                 <div class="sidebar-title">Parts Tray</div>
             </div>
 
+            <section class="cyber-desktop" id="cyberDesktop" hidden>
+                <h2 tabindex="-1">Suspicious system activity</h2>
+                <p>Cooling is stable, but the workstation is sluggish. Inspect the simulated tools, interpret the evidence, and submit a diagnosis.</p>
+                <div id="cyberToolList" class="cyber-tool-list" aria-label="Investigation tools"></div>
+                <p id="cyberProgress" role="status"></p>
+                <button class="btn" id="cyberDiagnose" disabled>Submit diagnosis</button>
+            </section>
             <div class="workspace">
                 <div class="motherboard" id="motherboard">
                     <div class="board-label">BOARD</div>
@@ -530,14 +656,25 @@
         </div>
 
         <!-- Main Intro / State Overlay -->
-        <div class="overlay active" id="mainOverlay">
-            <h2 id="overlayTitle">PC BUILDER TRAINING</h2>
-            <p id="overlayDesc">Install all 13 components across 3 progressive rounds, pass mini-quizzes, and conquer the final Master Quiz!</p>
-            <div class="btn-group">
-                <button class="btn" id="overlayBtn">PLAY NOW</button>
-                <button class="btn btn-secondary" id="introGuideBtn">STUDY & REVIEW</button>
+        <div class="overlay active welcome-screen" id="mainOverlay" aria-labelledby="overlayTitle">
+            <div class="welcome-layout">
+                <div class="welcome-art" aria-hidden="true">
+                    <div class="welcome-monitor">
+                        <div class="welcome-monitor-display"><div class="welcome-face"></div></div>
+                    </div>
+                    <div class="welcome-tower"></div>
+                </div>
+                <div class="welcome-copy">
+                    <h2 id="overlayTitle">Welcome to PC Builder Training</h2>
+                    <p id="overlayDesc">Learn cybersecurity fundamentals as you build a PC, investigate suspicious activity, and practice responding to a security incident.</p>
+                    <div class="btn-group">
+                        <button class="btn" id="overlayBtn">Start training</button>
+                        <button class="btn btn-secondary" id="introGuideBtn">Study &amp; review</button>
+                    </div>
+                </div>
             </div>
         </div>
+
 
         <!-- Mini / Final Quiz Overlay -->
         <div class="overlay" id="quizOverlay">
@@ -555,12 +692,12 @@
             <div class="guide-content" id="guideContentList"></div>
         </div>
 
-        <div class="footer-brand">PC Builder Basics • 13-Part Campaign Edition</div>
+        <div class="footer-brand">PC Builder Basics • Build, Troubleshoot & Protect</div>
     </div>
 
     <script>
         const HARDWARE_DB = [
-            { id: 'board', name: 'Motherboard', category: 'board', desc: 'The manager: connects every part, holds the BIOS, and has Wi-Fi built in.' },
+            { id: 'board', name: 'Motherboard', category: 'board', desc: 'Connects components and contains nonvolatile memory for system firmware. This game uses a board with built-in Wi-Fi.' },
             { id: 'cpu', name: 'CPU', category: 'cpu', desc: 'The brain. It runs every instruction the computer carries out.' },
             { id: 'paste', name: 'Thermal Paste', category: 'paste', desc: 'Fills the tiny gaps between the CPU and cooler so heat can leave.' },
             { id: 'cooler', name: 'CPU Cooler', category: 'cooler', desc: 'Keeps the brain from overheating — fan cooled, or a radiator for liquid loops.' },
@@ -571,7 +708,7 @@
             { id: 'psu', name: 'PSU', category: 'psu', desc: 'The powerhouse — the mitochondria of the PC. It feeds energy to everything.' },
             { id: 'fan', name: 'Case Fan', category: 'fan', desc: 'Pushes the heat out of the chassis.' },
             { id: 'accessories', name: 'Accessories', category: 'accessories', desc: 'External peripherals such as a monitor, keyboard, and mouse connect to appropriate video and USB ports.' },
-            { id: 'bios', name: 'BIOS', category: 'bios', desc: 'BIOS/UEFI is motherboard firmware used to initialize hardware and provide configuration settings before the operating system loads.' },
+            { id: 'bios', name: 'BIOS/UEFI (System Firmware)', category: 'bios', desc: 'BIOS/UEFI is motherboard firmware used to initialize hardware and provide configuration settings before the operating system loads.' },
             { id: 'wifi', name: 'Wifi Chip', category: 'wifi', desc: 'Wireless connectivity can be provided by integrated motherboard hardware or an added WiFi adapter; verify the adapter and network configuration.' }
         ];
 
@@ -579,7 +716,7 @@
         const MINI_QUIZZES = [
             // Round 1 Mini-Quiz
             [
-                { q: "Which component is the brain that runs every instruction the computer carries out?", choices: ["CPU", "PSU", "RAM", "BIOS"], correct: 0 },
+                { q: "Which component is the brain that runs every instruction the computer carries out?", choices: ["CPU", "PSU", "RAM", "BIOS/UEFI"], correct: 0 },
                 { q: "What fills the tiny gaps between the CPU and its cooler so heat can leave?", choices: ["Thermal Paste", "Liquid Coolant", "Silicon Oil", "Thermal Tape"], correct: 0 }
             ],
             // Round 2 Mini-Quiz
@@ -613,7 +750,7 @@
             },
             {
                 q: "Which component temporarily holds data that running applications need to access quickly?",
-                choices: ["RAM", "SSD", "Hard Drive", "BIOS"],
+                choices: ["RAM", "SSD", "Hard Drive", "BIOS/UEFI"],
                 correct: 0
             },
             {
@@ -643,12 +780,12 @@
             },
             {
                 q: "What category includes devices such as keyboards, monitors, and mice?",
-                choices: ["Accessories", "BIOS", "Motherboard", "RAM"],
+                choices: ["Accessories", "BIOS/UEFI", "Motherboard", "RAM"],
                 correct: 0
             },
             {
                 q: "Where can a technician check whether the firmware detects installed memory and storage before the operating system loads?",
-                choices: ["BIOS", "GPU", "SSD", "CPU"],
+                choices: ["BIOS/UEFI", "GPU", "SSD", "CPU"],
                 correct: 0
             },
             {
@@ -787,7 +924,7 @@
 
         function startRound() {
             initAudio();
-            mainOverlay.classList.remove('active', 'overheat');
+            mainOverlay.classList.remove('active', 'overheat', 'welcome-screen');
             guideModal.classList.remove('active');
             quizOverlay.classList.remove('active');
 
@@ -873,7 +1010,9 @@
         }
 
         function renderSidebar() {
-            const trayLabel = sidebar.querySelector('.sidebar-title');
+            const trayLabel = sidebar.querySelector('.sidebar-title') || document.createElement('div');
+            trayLabel.className = 'sidebar-title';
+            trayLabel.textContent = gameState.round === 3 ? 'Setup Activities' : 'Parts Tray';
             sidebar.innerHTML = ''; sidebar.appendChild(trayLabel);
 
             gameState.requiredParts.forEach(partId => {
@@ -974,7 +1113,7 @@ partsToDisplay.forEach(partId => {
                 socket.className = `socket ${isFilled ? 'filled' : ''}`;
                 socket.innerHTML = `
                     <div class="socket-title">${partData.name}</div>
-                    <div class="socket-content">${gameState.round === 3 && !campaignStage.startsWith('level2') ? (isFilled ? 'COMPLETE ✓' : 'SELECT IN TRAY') : (isFilled ? 'INSTALLED ✓' : 'EMPTY')}</div>
+                    <div class="socket-content">${gameState.round === 3 && !campaignStage.startsWith('level2') ? (isFilled ? 'COMPLETE ✓' : 'SELECT IN TRAY') : (isFilled ? (partId === 'bios' ? 'FIRMWARE VERIFIED ✓' : 'INSTALLED ✓') : 'EMPTY')}</div>
                 `;
                 socket.addEventListener('dragover', (e) => {
                     if (gameState.round === 3 || campaignStage.startsWith('level2')) return;
@@ -1175,7 +1314,7 @@ socket.addEventListener('click', () => {
      mainOverlay.classList.add('active');
      overlayTitle.textContent = 'MISSION 1 COMPLETE';
      overlayDesc.textContent = 'You investigated a 95°C shutdown, identified a disconnected CPU cooler fan cable, followed safe repair steps, and verified stable operation. +300 points. Level 2 Mission 1 is complete.';
-     overlayBtn.textContent = 'REPLAY CAMPAIGN';
+     overlayBtn.textContent = 'START MISSION 2';
      introGuideBtn.style.display = 'block';
  }
 
@@ -1477,7 +1616,7 @@ const ROUND3_REVIEW = [
     {
         title: 'BIOS/UEFI: Firmware verification',
         points: [
-            'BIOS and UEFI are firmware interfaces used during startup. UEFI is the modern replacement for traditional BIOS on most newer computers.',
+            'Legacy BIOS is system firmware. UEFI defines a modern firmware interface implemented by system firmware on newer PCs. Both support hardware initialization and the handoff to the operating system boot process.',
             'Firmware is stored in nonvolatile memory on the motherboard. It is not a separate part you drag into a socket during assembly.',
             'Before the operating system loads, firmware initializes hardware and can show detected processor, installed memory, and storage devices.',
             'In our simulated setup, check the CPU (Intel Core i5), memory (16 GB RAM), SSD (512 GB), and HDD (1 TB). These specifications are fictional training examples.',
@@ -1509,7 +1648,7 @@ function populateGuide() {
         list.appendChild(heading);
     }
 
-    addSection('LEVEL 1 · HARDWARE REFERENCE (13 TOPICS)');
+    addSection('LEVEL 1 · HARDWARE & SETUP REFERENCE (13 TOPICS)');
     HARDWARE_DB.forEach(part => {
         const item = document.createElement('div');
         item.className = 'guide-item';
@@ -1538,7 +1677,7 @@ function populateGuide() {
         list.appendChild(item);
     });
 
-    addSection('LEVEL 2 · TROUBLESHOOTING PREVIEW');
+    addSection('LEVEL 2 · MISSION 1 COOLING TROUBLESHOOTING');
     const mission = document.createElement('div');
     mission.className = 'guide-item';
     const missionTitle = document.createElement('h4');
@@ -1547,10 +1686,29 @@ function populateGuide() {
     missionText.textContent = 'A high CPU temperature with unexpected shutdowns suggests a cooling problem, but temperature alone does not identify the cause. Inspect evidence, power down and disconnect the computer before checking internal fan connections, and verify normal operation after a repair.';
     mission.append(missionTitle, missionText);
     list.appendChild(mission);
+
+    addSection('LEVEL 2 · MISSION 2 CYBER INVESTIGATION');
+    [...CYBER_TOOLS, ...CYBER_RESPONSE].forEach(topic => {
+        const item = document.createElement('div');
+        item.className = 'guide-item';
+        item.dataset.reviewTopic = topic.id;
+        const title = document.createElement('h4');
+        title.textContent = topic.title;
+        const description = document.createElement('p');
+        description.textContent = topic.guide;
+        item.append(title, description);
+        list.appendChild(item);
+    });
 }
 
                 overlayBtn.addEventListener('click', () => {
             if (campaignStage === 'level2Mission1Complete') {
+                startMission2();
+                return;
+            }
+            if (campaignStage === 'campaignComplete') {
+                cyberDesktop.hidden = true;
+                document.querySelector('.play-area').classList.remove('cyber-active');
                 campaignStage = 'level1';
                 gameState.round = 1;
                 gameState.score = 0;
@@ -1795,6 +1953,250 @@ function populateGuide() {
 
     }
 
+const CYBER_TOOLS = [
+    {
+        id: 'tasks', title: 'Task Manager',
+        evidence: ['System CPU usage: 94%', 'SyncAssist.exe · PID 4820 · 81% CPU', 'Document editor · 5% CPU · sluggish'],
+        guide: 'Task Manager shows current resource usage and process IDs (PIDs). High usage can explain poor performance. Use the PID to compare observations from the same time period.',
+        question: 'What can you conclude from this snapshot?',
+        answers: [
+            ['SyncAssist is the main observed CPU consumer. Inspect its details next.', 'Correct. The CPU reading explains the slowdown and identifies a process to investigate.'],
+            ['High CPU usage confirms malware.', 'Legitimate processes can also use a lot of CPU. You need corroborating evidence.'],
+            ['The editor is using most of the CPU.', 'Compare the per-process percentages. The editor is using 5%.']
+        ]
+    },
+    {
+        id: 'devices', title: 'Device Manager',
+        evidence: ['Display adapter · working properly', 'Network adapter · working properly', 'Storage controller · working properly'],
+        guide: 'Device Manager shows whether Windows recognizes devices and reports problems with their drivers or configuration. A normal status covers the listed devices and is limited to what Windows can detect.',
+        question: 'How does this change your investigation?',
+        answers: [
+            ['No listed device error points to a driver fault. Continue investigating the process.', 'Correct. Device status is one clue. Mission 1 already confirmed the cooling repair.'],
+            ['The normal network adapter status clears every connection.', 'Device status tells you about the adapter itself. Look in Network Monitor for connections.'],
+            ['The storage controller needs replacing.', 'There is no status error here that supports replacing it.']
+        ]
+    },
+    {
+        id: 'process', title: 'Process Details',
+        evidence: ['SyncAssist.exe · PID 4820', 'Path: C:/Users/Student/AppData/Local/Temp/SyncAssist.exe', 'Publisher: unverified · Digital signature: absent', 'Approved software inventory: no matching application'],
+        guide: 'A filename is easy to imitate. Compare the full path, publisher, signature and software inventory. An unsigned file in a temporary folder deserves investigation in context.',
+        question: 'What does this combination of findings justify?',
+        answers: [
+            ['Flag the process as suspicious and compare it with logs and security findings.', 'Correct. The path, signature and inventory findings raise suspicion. Corroborate the process identity before drawing a conclusion.'],
+            ['Trust the process because its name sounds like a sync tool.', 'A believable name provides little evidence about the source of a program.'],
+            ['Declare every unsigned program malicious.', 'Some legitimate programs are unsigned. Look for evidence that supports this specific case.']
+        ]
+    },
+    {
+        id: 'network', title: 'Network Monitor',
+        evidence: ['10:14–10:17 · repeated outbound connections', 'PID 4820 · TCP · 203.0.113.42:443 (training address)', 'Destination has no match in the approved service inventory'],
+        guide: 'Network tools can show remote addresses, ports and associated processes. Port 443 commonly carries HTTPS. A port and destination give investigative context, while a connection record alone cannot show what data was sent.',
+        question: 'What is the strongest supported interpretation?',
+        answers: [
+            ['The same process makes repeated outbound connections to an unrecognized destination.', 'Correct. Match the PID and time. The record supports a connection finding while the contents remain unknown.'],
+            ['Port 443 proves the destination is approved.', 'A common port tells you little about who operates the destination.'],
+            ['This confirms confidential files were stolen.', 'The record identifies a connection. It does not show which data, if any, was transferred.']
+        ]
+    },
+    {
+        id: 'events', title: 'Event Viewer',
+        evidence: ['10:12 · Application log · SyncAssist.exe started, PID 4820', '10:13 · Support log · editor response time exceeded threshold', '10:14 · First outbound connection in Network Monitor'],
+        guide: 'Logs help establish a timeline. Match timestamps, process IDs and paths across tools. An event happening first gives you a lead. Compare it with other evidence to evaluate cause.',
+        question: 'What does the log timeline add?',
+        answers: [
+            ['The process started before the slowdown and outbound connections, which supports investigating a link.', 'Correct. The sequence and matching PID help connect the findings. The timeline alone cannot establish cause.'],
+            ['The outbound connection happened before the process started.', 'Read the timestamps in order. The process started at 10:12 and the connection appeared at 10:14.'],
+            ['The timestamps identify the attacker.', 'These records describe local activity and timing. They do not identify a person.']
+        ]
+    },
+    {
+        id: 'security', title: 'Windows Security',
+        evidence: ['10:18 · Protection history · High-severity training detection', 'Affected file: C:/Users/Student/AppData/Local/Temp/SyncAssist.exe', 'Status: remediation pending · Active process still present'],
+        guide: 'Protection history records detections, affected files and remediation status. Match the exact path and other findings. A detection can be a false positive, and pending remediation means follow-up is needed.',
+        question: 'What does this result add to the case?',
+        answers: [
+            ['A high-severity detection matches the same file and requires escalation.', 'Correct. Combined with the path and observed behavior, the matching detection supports treating this as a suspected endpoint compromise.'],
+            ['The file was already removed.', 'Remediation is pending, and the process still appears active.'],
+            ['The detection proves files were stolen.', 'The detection concerns the executable. It does not establish data theft.']
+        ]
+    }
+];
+
+const CYBER_RESPONSE = [
+    {
+        id: 'diagnosis', title: 'Evidence-based diagnosis',
+        evidence: ['Cooling check: 43°C at light load · fan operating normally', 'PID 4820 links the CPU spike and outbound traffic. The process path matches the security detection.'],
+        guide: 'Use multiple independent observations to justify a working diagnosis. Explain the impact you observed and record what still needs investigation.',
+        question: 'Which diagnosis best fits the evidence?',
+        answers: [
+            ['Suspected endpoint compromise by SyncAssist, with a likely impact on application responsiveness.', 'Correct. Resource usage, software identity, network activity and the matching detection support this working diagnosis.'],
+            ['The overheating fault returned.', 'Normal temperatures and fan operation point elsewhere. Compare the process and security findings.'],
+            ['Confirmed theft of user data.', 'The evidence supports escalation for suspected compromise. It does not establish data theft.']
+        ]
+    },
+    {
+        id: 'response', title: 'Contain and escalate',
+        evidence: ['You are the assigned technician. The training playbook authorizes network isolation and requires a handoff to incident response.', 'The affected process is active and remediation is pending.'],
+        guide: 'Follow the incident playbook and your role permissions. Authorized network isolation can limit communication. Document the time, process details, connection and detection, and preserve evidence for the response team.',
+        question: 'What should you do first under this playbook?',
+        answers: [
+            ['Isolate the workstation from the network, document the evidence and notify incident response.', 'Correct. The simulated workstation is now isolated. The response team receives the timeline, PID, file path, destination and detection status.'],
+            ['Delete the executable and clear the logs.', 'That would remove evidence the response team may need. Use the approved containment and escalation steps.'],
+            ['Keep the workstation online and wait for a second alert.', 'The playbook authorizes isolation now. Waiting leaves the suspicious process connected.']
+        ]
+    },
+    {
+        id: 'verify', title: 'Verify recovery',
+        evidence: ['Incident response preserved evidence and completed authorized remediation.', 'Follow-up scan: no active detection · CPU near baseline · suspicious process absent.', 'Workstation still isolated. Approved reconnection is pending.'],
+        guide: 'Verify recovery with independent checks for both security and normal operation. An isolated host cannot demonstrate normal production traffic. After clearance, confirm monitoring, expected traffic and service function.',
+        question: 'What should happen before closing the incident?',
+        answers: [
+            ['Obtain clearance, reconnect under monitoring, verify expected traffic and application function, and document the results.', 'Correct. In this simulation, incident response approves reconnection. Monitored checks show expected traffic and the editor responds normally.'],
+            ['Close the incident as soon as the CPU drops.', 'Lower CPU shows improved performance. Check security status and verify service after authorized reconnection.'],
+            ['Reconnect immediately because no traffic was seen while isolated.', 'Isolation prevents ordinary network traffic. Obtain clearance and verify traffic after reconnection.']
+        ]
+    },
+    {
+        id: 'cia', title: 'CIA triad and availability',
+        evidence: ['The editor was sluggish during the incident. After recovery, authorized users can work normally again.'],
+        guide: 'Confidentiality protects against unauthorized disclosure. Integrity protects accuracy and guards against unauthorized changes. Availability keeps systems and data usable when authorized users need them.',
+        question: 'Which CIA triad goal was directly affected by the editor slowdown?',
+        answers: [
+            ['Availability', 'Correct. The slowdown affected timely access to a usable service.'],
+            ['Confidentiality', 'Confidentiality concerns disclosure. This observation describes impaired use.'],
+            ['Integrity', 'Integrity concerns accuracy and unauthorized changes. The observed symptom is poor responsiveness.']
+        ]
+    }
+];
+
+const cyberDesktop = document.getElementById('cyberDesktop');
+const cyberReviewed = new Set();
+
+function startMission2() {
+    campaignStage = 'level2Cyber';
+    cyberReviewed.clear();
+    mainOverlay.classList.remove('active');
+    roundLabel.textContent = 'LEVEL 2 / MISSION 2';
+    cyberDesktop.hidden = false;
+    document.querySelector('.play-area').classList.add('cyber-active');
+    renderCyberDesktop();
+    cyberDesktop.querySelector('h2').focus();
+}
+
+function renderCyberDesktop(focusId) {
+    const tools = document.getElementById('cyberToolList');
+    tools.replaceChildren();
+    document.getElementById('cyberProgress').textContent =
+        cyberReviewed.size + ' of ' + CYBER_TOOLS.length + ' findings interpreted';
+    CYBER_TOOLS.forEach(topic => {
+        const button = document.createElement('button');
+        button.className = 'quiz-btn';
+        button.textContent = topic.title + (cyberReviewed.has(topic.id) ? ' ✓' : '');
+        button.addEventListener('click', () => showCyberQuestion(topic, () => {
+            cyberReviewed.add(topic.id);
+            quizOverlay.classList.remove('active');
+            renderCyberDesktop(topic.id);
+        }, true));
+        tools.appendChild(button);
+        if (topic.id === focusId) button.focus();
+    });
+    document.getElementById('cyberDiagnose').disabled = cyberReviewed.size !== CYBER_TOOLS.length;
+}
+
+// Keep evidence and the guide available after a wrong answer. Shuffle complete
+// answer records so feedback stays attached to the choice it explains.
+function showCyberQuestion(topic, onContinue, allowReturn = false) {
+    quizTitle.textContent = topic.title;
+    quizQuestion.textContent = topic.question;
+    quizChoices.replaceChildren();
+    const evidence = document.createElement('ul');
+    evidence.className = 'setup-info cyber-evidence';
+    evidence.setAttribute('aria-label', 'Simulated evidence');
+    topic.evidence.forEach(line => {
+        const row = document.createElement('li');
+        row.textContent = line;
+        evidence.appendChild(row);
+    });
+    quizChoices.appendChild(evidence);
+    const feedback = document.createElement('p');
+    feedback.className = 'setup-status cyber-feedback';
+    feedback.setAttribute('role', 'status');
+    const next = document.createElement('button');
+    next.className = 'btn';
+    next.textContent = allowReturn ? 'Record finding and return' : 'Continue';
+    next.hidden = true;
+    next.addEventListener('click', onContinue, { once: true });
+
+    const options = document.createElement('div');
+    options.className = 'cyber-options';
+    shuffleItems(topic.answers.map(([label, explanation], index) => ({
+        label, explanation, correct: index === 0
+    }))).forEach(answer => {
+        const button = document.createElement('button');
+        button.className = 'quiz-btn';
+        button.textContent = answer.label;
+        button.addEventListener('click', () => {
+            feedback.textContent = answer.explanation;
+            playSound(answer.correct ? 'success' : 'click');
+            if (answer.correct) {
+                options.querySelectorAll('button').forEach(option => option.disabled = true);
+                next.hidden = false;
+                next.focus();
+            }
+        });
+        options.appendChild(button);
+    });
+
+    const review = document.createElement('button');
+    review.className = 'quiz-btn';
+    review.textContent = 'Review this topic';
+    review.addEventListener('click', () => {
+        populateGuide();
+        guideModal.classList.add('active');
+        document.querySelector('[data-review-topic="' + topic.id + '"]').scrollIntoView({ block: 'start' });
+        document.getElementById('closeGuideBtn').focus();
+        document.getElementById('closeGuideBtn').addEventListener('click', () => review.focus(), { once: true });
+    });
+    quizChoices.append(options, feedback, next, review);
+    if (allowReturn) {
+        const back = document.createElement('button');
+        back.className = 'quiz-btn';
+        back.textContent = 'Return to desktop';
+        back.addEventListener('click', () => {
+            quizOverlay.classList.remove('active');
+            renderCyberDesktop(topic.id);
+        });
+        quizChoices.appendChild(back);
+    }
+    quizOverlay.scrollTop = 0;
+    quizOverlay.classList.add('active');
+    quizTitle.tabIndex = -1;
+    quizTitle.focus({ preventScroll: true });
+}
+
+function runCyberResponse(index) {
+    if (index < CYBER_RESPONSE.length) {
+        showCyberQuestion(CYBER_RESPONSE[index], () => runCyberResponse(index + 1));
+        return;
+    }
+    // One completion award preserves the total from Level 1 and Mission 1.
+    if (campaignStage !== 'level2CyberResponse') return;
+    campaignStage = 'campaignComplete';
+    gameState.score += 400;
+    scoreVal.textContent = gameState.score;
+    quizOverlay.classList.remove('active');
+    mainOverlay.classList.add('active');
+    overlayTitle.textContent = 'MISSION 2 COMPLETE';
+    overlayDesc.textContent = 'You documented the evidence, contained the suspected compromise, escalated it and verified recovery. +400 points. Final score: ' + gameState.score + ' PTS.';
+    overlayBtn.textContent = 'REPLAY CAMPAIGN';
+    overlayBtn.focus();
+}
+
+document.getElementById('cyberDiagnose').addEventListener('click', () => {
+    if (campaignStage !== 'level2Cyber' || cyberReviewed.size !== CYBER_TOOLS.length) return;
+    campaignStage = 'level2CyberResponse';
+    runCyberResponse(0);
+});
     </script>
 </body>
 </html>
